@@ -68,8 +68,12 @@ class MagicDeleteRequestCommand extends GeneratorCommand
             ['DummyModelVariable', '{{ modelVariable }}'], trim($modelVariable, '\\'), $stub
         );
 
-        return str_replace(
+        $stub = str_replace(
             ['DummyModelUnderScore', '{{ modelUnderScore }}'], trim($modelUnderScore, '\\'), $stub
+        );
+
+        return str_replace(
+            '{{ table }}', Str::plural(trim($modelUnderScore, '\\')), $stub
         );
 
     }

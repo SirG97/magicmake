@@ -56,6 +56,29 @@ class CommandTest extends TestCase
         $this->assertSame(1, substr_count(file_get_contents($this->projectPath.'/routes/api.php'), "Route::prefix('delivery_type')"));
     }
 
+    public function test_model_command_validates_against_the_migrated_plural_table(): void
+    {
+        $this->artisan('magic:model Category')->assertSuccessful();
+
+        $this->assertCount(1, glob($this->projectPath.'/database/migrations/*_create_categories_table.php'));
+        $this->assertStringContainsString("'required|exists:categories,id'", file_get_contents($this->projectPath.'/app/Http/Requests/CategoryUpdateRequest.php'));
+        $this->assertStringContainsString("['required', 'exists:categories,id']", file_get_contents($this->projectPath.'/app/Http/Requests/CategoryDeleteRequest.php'));
+        $this->assertStringContainsString('from the categories table.', file_get_contents($this->projectPath.'/app/Http/Controllers/CategoryController.php'));
+    }
+
+    public function test_single_artifact_commands_validate_against_the_plural_table(): void
+    {
+        $options = ['name' => 'Category', '--variable' => 'category', '--underscore' => 'category'];
+
+        $this->artisan('magic:updateRequest', $options)->assertSuccessful();
+        $this->artisan('magic:deleteRequest', $options)->assertSuccessful();
+        $this->artisan('magic:controller', $options)->assertSuccessful();
+
+        $this->assertStringContainsString("'required|exists:categories,id'", file_get_contents($this->projectPath.'/app/Http/Requests/CategoryUpdateRequest.php'));
+        $this->assertStringContainsString("['required', 'exists:categories,id']", file_get_contents($this->projectPath.'/app/Http/Requests/CategoryDeleteRequest.php'));
+        $this->assertStringContainsString('from the categories table.', file_get_contents($this->projectPath.'/app/Http/Controllers/CategoryController.php'));
+    }
+
     public function test_model_command_remains_compatible_with_legacy_initialized_scaffolding(): void
     {
         mkdir($this->projectPath.'/app/Http/Controllers', 0755, true);
