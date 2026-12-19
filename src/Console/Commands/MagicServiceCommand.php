@@ -57,8 +57,8 @@ class MagicServiceCommand extends GeneratorCommand
 
         $ary = explode("\\", $name);
         $model = $ary[count($ary) - 1];
-        $modelVariable = $this->option('variable');
-        $modelUnderScore = $this->option('underscore');
+        $modelVariable = $this->option('variable') ?: lcfirst(class_basename($model));
+        $modelUnderScore = $this->option('underscore') ?: Str::snake(lcfirst(class_basename($model)));
         $name = "{$name}Service";
 
         $stub = str_replace(
