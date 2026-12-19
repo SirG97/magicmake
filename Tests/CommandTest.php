@@ -157,6 +157,40 @@ PHP;
         $this->assertFileDoesNotExist($this->projectPath.'/app/Models/Invoice.php');
     }
 
+    public function test_single_artifact_commands_derive_variable_and_underscore_when_omitted(): void
+    {
+        $artifacts = [
+            'magic:controller' => 'app/Http/Controllers/UserKycController.php',
+            'magic:contract' => 'app/Contracts/UserKycRepositoryInterface.php',
+            'magic:repository' => 'app/Repositories/UserKycRepository.php',
+            'magic:service' => 'app/Services/UserKycService.php',
+            'magic:createRequest' => 'app/Http/Requests/UserKycCreateRequest.php',
+            'magic:updateRequest' => 'app/Http/Requests/UserKycUpdateRequest.php',
+            'magic:deleteRequest' => 'app/Http/Requests/UserKycDeleteRequest.php',
+            'magic:readRequest' => 'app/Http/Requests/UserKycReadRequest.php',
+            'magic:factory' => 'database/factories/UserKycFactory.php',
+            'magic:test' => 'tests/Feature/UserKycTest.php',
+        ];
+
+        foreach ($artifacts as $command => $path) {
+            $this->artisan($command, ['name' => 'UserKyc'])->assertSuccessful();
+            token_get_all(file_get_contents($this->projectPath.'/'.$path), TOKEN_PARSE);
+            $this->addToAssertionCount(1);
+        }
+
+        $this->assertStringContainsString('private UserKycService $userKycService', file_get_contents($this->projectPath.'/app/Http/Controllers/UserKycController.php'));
+        $this->assertStringContainsString("\$this->read(\$this->userKycRepository, 'user_kyc', \$id)", file_get_contents($this->projectPath.'/app/Services/UserKycService.php'));
+        $this->assertStringContainsString("'exists:user_kyc", file_get_contents($this->projectPath.'/app/Http/Requests/UserKycDeleteRequest.php'));
+        $this->assertStringContainsString('$userKyc = UserKyc::factory()->create();', file_get_contents($this->projectPath.'/tests/Feature/UserKycTest.php'));
+    }
+
+    public function test_single_artifact_commands_prefer_explicit_variable_and_underscore(): void
+    {
+        $this->artisan('magic:service', ['name' => 'UserKyc', '--variable' => 'kyc', '--underscore' => 'kyc_record'])->assertSuccessful();
+
+        $this->assertStringContainsString("\$this->read(\$this->kycRepository, 'kyc_record', \$id)", file_get_contents($this->projectPath.'/app/Services/UserKycService.php'));
+    }
+
     public function test_model_help_lists_repository_profile(): void
     {
         $this->artisan('help magic:model')

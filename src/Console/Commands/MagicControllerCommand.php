@@ -56,8 +56,8 @@ class MagicControllerCommand extends GeneratorCommand
         }
 
         $model = $name;
-        $modelVariable = $this->option('variable');
-        $modelUnderScore = $this->option('underscore');
+        $modelVariable = $this->option('variable') ?: lcfirst(class_basename($model));
+        $modelUnderScore = $this->option('underscore') ?: Str::snake(lcfirst(class_basename($model)));
 
         $stub = str_replace(
             ['DummyModel', '{{ model }}'], class_basename($model), parent::buildClass($name)
