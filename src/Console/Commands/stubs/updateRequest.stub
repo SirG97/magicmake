@@ -20,7 +20,7 @@ class {{ model }}UpdateRequest extends BaseFormRequest
     public function rules(): array
     {
         return [
-            'id' => 'required|exists:{{ modelUnderScore }}s,id',
+            'id' => 'required|exists:{{ table }},id',
             'name' => 'required|string|max:150'
         ];
     }

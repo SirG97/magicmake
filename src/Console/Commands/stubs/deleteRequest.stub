@@ -20,7 +20,7 @@ class {{ model }}DeleteRequest extends BaseFormRequest
     public function rules(): array
     {
         return [
-            'id' => ['required', 'exists:{{ modelUnderScore }}s,id'],
+            'id' => ['required', 'exists:{{ table }},id'],
         ];
     }
 }

@@ -98,7 +98,7 @@ class {{ model }}Controller extends Controller
     /**
      * Read {{ model }}.
      *
-     * Fetch a record or records from the {{ model }}s table.
+     * Fetch a record or records from the {{ table }} table.
      * The <b>id</b> param is optional but can either be a <b>string|null|int</b>
      *
      * If the <b>id</b> has a <b>null</b> value the records will be paginated.
